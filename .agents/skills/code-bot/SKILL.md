@@ -16,36 +16,36 @@ Use Node.js 22, from the image in `.devcontainer/devcontainer.json`.
 ```bash
 npm install
 SLACK_BOT_TOKEN=xoxb-... \
-SLACK_SIGNING_SECRET=... \
 SLACK_APP_TOKEN=xapp-... \
 node app.js
 ```
 
-- `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` are required.
-- `SLACK_APP_TOKEN` is required for Socket Mode. It needs the
+- `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are required. The app token needs the
   `connections:write` scope.
+- `app.js` also passes `SLACK_SIGNING_SECRET`, but Socket Mode does not verify
+  signatures, so you do not need it.
 - `PORT` is optional, defaults to `3000`, and has no effect: Bolt uses it only
   for an OAuth flow that this app does not have.
 
 ## Check a change
 
 1. `node --check app.js` checks the syntax and needs no credentials.
-2. With the three variables set, `node app.js` must print
+2. With valid `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN`, `node app.js` must print
    `⚡️ Bolt app is running!` and stay running. Without `SLACK_APP_TOKEN`,
    startup stops with `AppInitializationError`; that error only proves that the
    code loads.
 3. Send a message that contains `hello` in a channel where the bot is
-   installed. The bot must reply `Hey there <@user>!`. This step needs the three
-   variables and a Slack workspace.
+   installed. The bot must reply `Hey there <@user>!`. This step also needs the
+   Slack app to subscribe to `message.channels`, or to `message.im` for DMs.
 
 There are no tests. `npm test` prints `Error: no test specified` and exits 1 by
 design. Do not cite it as a passing check.
 
 ## Known code problems
 
-`app.js` calls `app.start()` in two IIFEs and registers the `message` handler
-after the first start. Do not copy this pattern, and fix it only when the task
-is about that code.
+`app.js` calls `app.start()` in two IIFEs, and each call opens a new Socket
+Mode connection, so the app holds two. Keep one call. Do not copy this pattern,
+and fix it only when the task is about that code.
 
 `package.json` names `index.js` in `main`, but that file does not exist. This
 does not affect `node app.js`.

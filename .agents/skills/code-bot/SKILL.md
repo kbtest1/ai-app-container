@@ -24,8 +24,9 @@ node app.js
   `connections:write` scope.
 - `app.js` also passes `SLACK_SIGNING_SECRET`, but Socket Mode does not verify
   signatures, so you do not need it.
-- `PORT` is optional, defaults to `3000`, and has no effect: Bolt uses it only
-  for an OAuth flow that this app does not have.
+- `PORT` is optional and has no effect. Its default is the fallback on the
+  `port` option in `app.js`; Bolt uses the port only for an OAuth flow that
+  this app does not have.
 
 ## Check a change
 
@@ -43,9 +44,9 @@ design. Do not cite it as a passing check.
 
 ## Known code problems
 
-`app.js` calls `app.start()` in two IIFEs, and each call opens a new Socket
-Mode connection, so the app holds two. Keep one call. Do not copy this pattern,
-and fix it only when the task is about that code.
+If `app.js` calls `app.start()` more than once, each extra call opens another
+Socket Mode connection. Keep one call, and fix a duplicate only when the task
+is about that code.
 
-`package.json` names `index.js` in `main`, but that file does not exist. This
-does not affect `node app.js`.
+The `main` field in `package.json` does not control `node app.js`: if `main`
+names a file other than `app.js`, `node app.js` still runs `app.js`.

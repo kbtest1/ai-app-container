@@ -36,8 +36,11 @@ node app.js
    startup stops with `AppInitializationError`; that error only proves that the
    code loads.
 3. Send a message that contains `hello` in a channel where the bot is
-   installed. The bot must reply `Hey there <@user>!`. This step also needs the
-   Slack app to subscribe to `message.channels`, or to `message.im` for DMs.
+   installed. The bot must reply `Hey there <@user>!`. If `app.js` calls
+   `app.start()` more than once, each connection answers, so one message gets
+   several identical replies; that is the duplicate in Known code problems, not
+   a second handler. This step also needs the Slack app to subscribe to
+   `message.channels`, or to `message.im` for DMs.
 
 There are no tests. `npm test` prints `Error: no test specified` and exits 1 by
 design. Do not cite it as a passing check.
